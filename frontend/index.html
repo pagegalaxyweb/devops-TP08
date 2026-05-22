@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mis Notas - DevOps TP08</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background: #f4f4f9; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        input, textarea { width: 100%; margin-bottom: 10px; padding: 8px; box-sizing: border-box; }
+        button { background: #007bff; color: white; border: none; padding: 10px; cursor: pointer; width: 100%; border-radius: 4px; }
+        .note { background: #e9ecef; padding: 10px; margin-top: 10px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Mis Notas (Stack Monitoreado)</h2>
+        <input type="text" id="title" placeholder="Título de la nota">
+        <textarea id="content" placeholder="Contenido de la nota"></textarea>
+        <button onclick="addNote()">Guardar Nota</button>
+        <div id="notes"></div>
+    </div>
+
+    <script>
+        const API_URL = '/api/notes';
+        
+        async function loadNotes() {
+            const res = await fetch(API_URL);
+            const notes = await res.json();
+            const div = document.getElementById('notes');
+            div.innerHTML = '';
+            notes.forEach(n => {
+                div.innerHTML += `<div class="note"><h3>${n.title}</h3><p>${n.content}</p></div>`;
+            });
+        }
+
+        async function addNote() {
+            const title = document.getElementById('title').value;
+            const content = document.getElementById('content').value;
+            await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, content })
+            });
+            document.getElementById('title').value = '';
+            document.getElementById('content').value = '';
+            loadNotes();
+        }
+
+        loadNotes();
+    </script>
+</body>
+</html>
